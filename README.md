@@ -1,43 +1,74 @@
-# AudioSwitcher · 音频输出切换器
+# AudioSwitcher · Windows 音频输出切换器
 
-一个常驻托盘的 Windows 小工具：从所有播放设备里收藏常用设备，用全局热键循环切换默认音频输出，并在右下角弹出气泡提示。切换的是 Windows 的**默认播放设备**（控制台 / 多媒体 / 通信三个角色一起切换），不需要管理员权限。
+一个常驻托盘的 Windows 10/11 小工具：收藏常用的播放设备，用全局热键、托盘菜单或快速选择面板切换默认音频输出。切换时会同时设置 **Console / Multimedia / Communications** 三个默认角色。
 
-> **已安装到**：`%LOCALAPPDATA%\Programs\AudioSwitcher\AudioSwitcher.exe`，桌面快捷方式「音频输出切换器」。
-> `E:\myscripts\...\dist` 里的 exe 是构建输出，带 Low 完整性标签，只用于打包/部署，**不要直接运行**（原因见 FAQ）。
+- 单 exe，无安装器、无第三方 DLL
+- 中文界面
+- 未连接的蓝牙收藏会自动尝试连接（例如 AirPods Max）
+- 连续切换时通知卡片原地更新，不排队
 
-![设置界面](docs/settings.png)
+[下载最新版](https://github.com/Solaire63124/audio-switcher/releases/latest) ·
+[源码](https://github.com/Solaire63124/audio-switcher) ·
+[问题反馈](https://github.com/Solaire63124/audio-switcher/issues)
+
+![切换通知](docs/toast.png)
+
+> 个人项目，Windows 11 实测；Windows 10 1903+ 理论可用。截图中的设备名仅作示例。
 
 ## 功能
 
-- **收藏设备**：设置窗口默认只列出**当前可用**的播放设备，双击或点按钮加入收藏；需要提前收藏暂时没连的耳机时，勾选「显示未连接 / 已停用的设备」即可看到 Windows 里的全部端点。
-- **循环切换**：按收藏顺序循环；未连接的蓝牙收藏也会参与，切到它时会先尝试连接（未连接的非蓝牙设备会跳过）；收藏为空时在全部可用设备之间循环。
-- **蓝牙自动重连**：点击一个当前**未连接的蓝牙收藏**（例如 AirPods Max）时，程序会调用 Windows 蓝牙接口尝试连接已配对的设备；连接成功后自动切换音频输出。要求设备已配对、已开机并在范围内。
-- **快速选择面板**：一个紧凑的弹窗，列出收藏和全部设备（未连接的蓝牙收藏会显示「未连接 · 点击连接」），`↑`/`↓` 选择、`Enter` 切换、`Space` 收藏 / 取消收藏、`Esc` 关闭。
-- **气泡通知**：右下角自绘卡片，连续切换时**原地更新**为最新设备（不排队），约 2.4 秒后淡出；不依赖系统通知中心 / 专注助手。
-- **托盘菜单**：右键托盘图标可以切换设备、收藏当前设备、打开设置、开关开机自启。
-- **全局热键**：可录制任意 Windows 能识别的组合键，支持 F1–F24、媒体键等。
-- **自动刷新**：设备插拔、蓝牙连接、在系统设置里改默认设备后，菜单和提示会自动更新。
-- **单实例**：再次双击 exe 会打开正在运行实例的设置窗口。
-- **开机自启**：设置里勾选即可，写入当前用户的 `Run` 项。
+| 功能 | 说明 |
+| --- | --- |
+| 收藏设备 | 设置窗口默认列出当前可用的播放设备；勾选「显示未连接 / 已停用的设备」可提前收藏暂时没连的耳机 |
+| 循环切换 | 按收藏顺序循环；未连接的蓝牙收藏会参与，切到它时会先尝试连接；未连接的非蓝牙设备会跳过 |
+| 快速选择面板 | 紧凑弹窗，列出收藏和全部设备；支持键盘操作 |
+| 蓝牙自动重连 | 点击未连接的蓝牙收藏时，查找已配对设备、请求 A2DP/HFP、通过 WinRT 触发连接，成功后切换输出 |
+| 通知卡片 | 右下角自绘卡片，连续切换时原地更新；约 2.4 秒后淡出，点击可立即关闭 |
+| 托盘菜单 | 切换设备、收藏当前设备、管理收藏、打开设置、开关开机自启 |
+| 全局热键 | 可录制 Ctrl/Alt/Win 组合键、F1–F24、媒体键；拒绝单独的字母/Tab/空格等危险组合 |
+| 自动刷新 | 设备插拔、蓝牙连接、在系统设置里改默认设备后，菜单和提示会自动更新 |
+| 单实例 | 再次运行 exe 会唤起正在运行实例的设置窗口 |
+| 开机自启 | 写入当前用户的 `HKCU\...\Run`，启动后隐藏在托盘 |
 
-![快速选择面板](docs/picker.png)
+## 截图
 
-未连接的蓝牙收藏会显示「未连接 · 点击连接」，回车/点击即可尝试重连：
+| 设置 | 快速选择 |
+| --- | --- |
+| ![设置](docs/settings.png) | ![快速选择](docs/picker.png) |
+
+未连接的蓝牙收藏会显示「未连接 · 点击连接」：
 
 ![蓝牙收藏重连](docs/picker_bluetooth.png)
 
-切换时使用自绘卡片；连续快速切换只更新同一张卡片，不会排队：
+按循环热键切到离线 AirPods 时，会先显示「正在连接蓝牙设备」：
 
-![切换气泡](docs/toast.png)
+![循环触发蓝牙连接](docs/cycle_bluetooth.png)
 
-## 快速开始
+## 安装与运行
 
-1. 双击桌面上的「音频输出切换器」快捷方式（或运行 `%LOCALAPPDATA%\Programs\AudioSwitcher\AudioSwitcher.exe`）。**不要运行 `dist\AudioSwitcher.exe`**，那个副本带 Low 标签，Windows 会限制它的托盘图标和热键。
-2. 如果托盘图标没看到，打开右下角 `^`；本机已经把图标固定在任务栏显示（蓝色喇叭）。
-3. 右键托盘图标可以切换设备 / 打开设置；左键是快速选择面板。
-4. 第一次使用（没有配置文件时）会自动打开设置窗口：收藏设备、调整顺序、录制热键，然后保存。
+### 直接使用
 
-## 默认热键
+1. 从 [Releases](https://github.com/Solaire63124/audio-switcher/releases/latest) 下载 `AudioSwitcher.exe`。
+2. 放到一个普通文件夹，例如 `%LOCALAPPDATA%\Programs\AudioSwitcher` 或桌面。
+3. 双击运行。托盘图标可能在右下角的 `^` 里；蓝色喇叭图标。
+4. 首次运行（没有配置文件）会自动打开设置：收藏设备、调整顺序、录制热键，保存即可。
+
+不需要管理员权限，也不会安装服务或驱动。
+
+> **不要直接运行 `dist\AudioSwitcher.exe`**：如果 exe 是在 `E:\myscripts` 这类受管工作区里构建的，文件会带 `Mandatory Label\Low`，Windows 会把进程降为 Low，任务栏拒绝它的托盘图标，热键也可能失效。正确做法是从 Releases 下载，或用 `deploy.ps1` 复制到普通目录；详见 FAQ。
+
+### SmartScreen / “Internet 安全设置阻止…”
+
+exe 没有代码签名，首次运行可能提示「Windows 已保护你的电脑」：选择「更多信息 → 仍要运行」。如果提示「Internet 安全设置阻止打开一个或多个文件」，点确定，或右键 exe → 属性 → 勾选「解除锁定」。
+
+## 使用
+
+### 托盘
+
+- **左键**：打开快速选择面板。
+- **右键**：菜单里可以切换设备、收藏当前设备、管理收藏、打开设置、开关开机自启。
+
+### 默认热键
 
 | 动作 | 默认组合键 |
 | --- | --- |
@@ -45,128 +76,187 @@
 | 循环上一个收藏 | `Ctrl+Alt+PageUp` |
 | 快速选择面板 | `Ctrl+Alt+Home` |
 
-全部可以在设置窗口中重新录制；三个动作不能使用同一个组合键。
+三个动作都可以在设置里重新录制，且不能使用同一个组合键。
 
-## 关于 Fn 键（重要）
+### 快速选择面板
 
-**Fn 键通常由键盘固件 / 嵌入式控制器处理，不会作为普通按键发送给 Windows。** 因此 `Fn+Tab`、`Fn+F1` 这类组合，普通程序（包括 AutoHotkey、PowerToys 的键盘管理器）一般**都收不到**，本工具也不例外。
+`↑` / `↓` 选择，`Enter` 切换，`Space` 收藏 / 取消收藏，`Esc` 关闭。未连接的蓝牙收藏会显示「未连接 · 点击连接」，回车即可尝试连接。
 
-本工具的做法是：
+### 收藏与循环
 
-- 录制热键时显示 Windows 实际收到的按键、虚拟键码和扫描码。若你按下 `Fn+Tab` 时只录到 `Tab`，说明你的键盘没有把 `Fn` 上报给系统 —— 这不是本工具的 bug，软件层无法绕过。
-- 如果键盘固件确实把 `Fn+Tab` 映射成了一个特殊键（有些机械键盘会发送厂商自定义键 / 媒体键），录制器会直接显示那个键，按原样保存即可。
-- 出于安全考虑，**不允许把单独的 `Tab`、字母、空格等绑定为热键**，否则会劫持正常输入。想用 Fn+Tab 的效果，可以：
-  1. 在键盘厂商的驱动 / 宏软件里把 `Fn+Tab` 映射成 `Ctrl+Alt+PageDown`（或任意本工具支持组合键）；
-  2. 或直接习惯使用 `Ctrl+Alt+PageDown` / `Ctrl+Alt+PageUp`；
-  3. 或用键盘的改键软件把某个不常用的键改成一个专用的组合键。
+- 收藏按顺序保存；循环热键按这个顺序走。
+- 收藏为空时，回退到全部**当前可用**设备之间循环。
+- 循环包含未连接的**蓝牙**收藏；切到它时会先尝试连接。未连接的有线/HDMI/虚拟设备不会加入循环（无法自动唤醒）。
+- 蓝牙连接期间再次按热键，会提示目标设备正在连接，不会重复发起。
 
-## 蓝牙自动重连
+### 蓝牙自动重连
 
-在托盘菜单的「收藏的设备」或快速选择面板里点击一个**未连接的蓝牙收藏**（例如 AirPods Max），程序会：
+点击未连接的蓝牙收藏（托盘菜单或快速面板）时，程序会：
 
-1. 按名称找到 Windows 里已配对的蓝牙设备；
-2. 对 A2DP / HFP 服务发起连接请求，并调用 WinRT `BluetoothDevice` 触发连接；
-3. 最多等待约 30 秒，等音频端点变为可用后把它设为默认输出；
-4. 用自绘卡片显示「正在连接蓝牙设备 / 蓝牙已连接」或失败原因。
+1. 在 Windows 已配对的蓝牙设备中按名称查找目标；
+2. 对 A2DP / HFP 服务发起连接，并调用 WinRT `BluetoothDevice` 触发连接；
+3. 最多等待约 30 秒，等音频端点变为可用后设为默认输出；
+4. 用通知卡片显示「正在连接蓝牙设备 / 蓝牙已连接」或失败原因。
 
 要求：设备**之前已经配对过**、现在**已开机、在范围内**，且电脑蓝牙已打开。耳机没开或不在范围内时无法凭空连接，程序会提示失败，可在系统「设置 → 蓝牙和其他设备」里手动连接。
 
-循环热键也会包含未连接的蓝牙收藏：切到它时会先尝试连接，连接成功后切换；如果耳机没开、不在范围内，会提示失败并停留在当前设备。未连接的非蓝牙设备不会加入循环。
+### 通知
 
-按循环热键切到离线的 AirPods Max 时，会先出现「正在连接蓝牙设备」卡片：
+通知是程序自绘的置顶卡片，不经过 Windows 通知中心：
 
-![循环触发蓝牙连接](docs/cycle_bluetooth.png)
+- 连续快速切换时复用同一张卡片，**原地更新**为最新设备，不会排队；
+- 约 2.4 秒后淡出，点击卡片可立即关闭；
+- 不受「专注助手 / 通知」开关影响；是否显示由设置里的「切换设备时显示气泡通知」控制。
 
-## 配置文件
+## 配置
 
-优先使用 `%APPDATA%\AudioSwitcher\settings.json`（UTF-8 JSON），保存收藏设备、热键、是否显示通知等。如果该目录不可写（例如从受限终端 / 聊天窗口启动，或配置文件被安全软件锁定），程序会自动改用 **exe 同目录的 `AudioSwitcherData\`**（便携模式）；设置窗口底部的「打开配置文件夹」会打开实际使用的目录。删除 `settings.json` 即可恢复默认设置，日志为同目录的 `app.log`。
+默认路径：
 
-收藏优先按设备 ID 匹配，找不到时按名称模糊匹配——蓝牙重连后 Windows 经常会换一个新的端点 ID，匹配到新的活动端点时会自动更新收藏 ID，不需要重新收藏。
+```
+%APPDATA%\AudioSwitcher\settings.json
+%APPDATA%\AudioSwitcher\app.log
+```
+
+如果 exe 同目录已经存在：
+
+```
+<exe 目录>\AudioSwitcherData\settings.json
+```
+
+则会优先使用这个**便携配置**，不会再看 `%APPDATA%`。如果 `%APPDATA%` 不可写（例如从受限终端启动），程序会自动回退到 exe 同目录的 `AudioSwitcherData\`。设置窗口底部的「打开配置文件夹」会打开实际使用的目录。
+
+收藏优先按设备 ID 匹配；找不到时按名称规范化匹配。蓝牙重连后 Windows 经常会换一个新的端点 ID，如果匹配到新的活动端点，程序会自动更新收藏 ID，不需要重新收藏。
+
+删除 `settings.json` 即可恢复默认设置。
 
 ## 系统要求
 
-- Windows 10 / 11（x64 或 ARM64 的 x64 模拟）
+- Windows 10（1903+）/ Windows 11，x64
 - .NET Framework 4.8（Windows 10 1903+ / Windows 11 自带）
+- 蓝牙功能需要 Windows 10/11 的 WinRT 蓝牙 API（系统自带）
 
 ## 构建
 
-需要 Visual Studio 2019/2022 的生成工具（提供 Roslyn `csc.exe`）和 **Windows 10/11 SDK**（提供 `Windows.winmd`，蓝牙重连用到 WinRT），**不需要** .NET SDK 或 NuGet：
+需要：
+
+- Visual Studio 2019/2022 生成工具（提供 Roslyn `csc.exe`）
+- .NET Framework 4.0 参考程序集
+- **Windows 10/11 SDK**（提供 `Windows.winmd`；蓝牙重连用到 WinRT）
+- .NET Framework 4.8 运行时
+
+**不需要** .NET SDK、NuGet 或第三方包。
 
 ```powershell
 .\build.ps1
 # 或双击 build.cmd
 ```
 
-构建脚本会自动查找 VS BuildTools 的 WinRT facade 和 `Windows Kits\10\UnionMetadata\...\Windows.winmd`。
-
-如果系统禁止运行未签名脚本，直接双击 `build.cmd`（内部已带 `-ExecutionPolicy Bypass`），或以管理员身份运行：
+如果系统禁止运行未签名脚本：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-输出：`dist\AudioSwitcher.exe`（约 130 KB，无外部依赖）。
+构建脚本会自动查找 VS BuildTools 的 WinRT facade 和 `Windows Kits\10\UnionMetadata\...\Windows.winmd`。输出：
 
-**部署到可用位置**（重要）：`dist` 位于 `E:\myscripts` 工作区，exe 会带 Low 完整性标签，不能直接运行。构建后从普通的资源管理器 / PowerShell（不是 Low 聊天终端）执行：
+```
+dist\AudioSwitcher.exe   （约 136 KB / 139,264 字节，不携带第三方 DLL）
+```
+
+### 部署到普通目录（可选）
+
+`dist` 位于受管工作区时，exe 会带 Low 标签，不能直接运行。构建后从普通的资源管理器 / PowerShell（不是 Low 聊天终端）执行：
 
 ```powershell
 .\deploy.ps1
 ```
 
-它会把 exe 复制到 `%LOCALAPPDATA%\Programs\AudioSwitcher`、保留已有的 `AudioSwitcherData\settings.json`、创建/刷新桌面快捷方式并启动。之后都用桌面快捷方式或该目录下的 exe。
+它会把 exe 复制到 `%LOCALAPPDATA%\Programs\AudioSwitcher`、保留已有的 `AudioSwitcherData\settings.json`、创建/刷新桌面快捷方式并启动。也可以手动把 exe（连同可选的 `AudioSwitcherData`）复制到桌面或其他普通文件夹。
 
-源码结构：
+## 项目结构
 
 ```
-src\Program.cs        入口、单实例、低权限沙箱检测
-src\TrayApp.cs        托盘图标、菜单、循环/切换逻辑、自绘通知、蓝牙重连调度
-src\AudioManager.cs   Core Audio COM 互操作（枚举设备、切换默认设备）
-src\KeyboardHook.cs   WH_KEYBOARD_LL 全局热键钩子 / 录制器
-src\BluetoothAudio.cs 蓝牙已配对设备查找、A2DP/HFP 服务、WinRT 连接
+src\Program.cs         入口、单实例、低权限沙箱检测
+src\TrayApp.cs         托盘图标、菜单、循环/切换、通知、蓝牙重连调度
+src\AudioManager.cs    Core Audio COM 互操作（枚举设备、设置默认设备）
+src\KeyboardHook.cs    WH_KEYBOARD_LL 全局热键钩子 / 录制器
+src\BluetoothAudio.cs  配对蓝牙查找、A2DP/HFP 服务、WinRT 连接
 src\FavoriteDevices.cs 收藏按 ID/名称解析，处理蓝牙端点 ID 变化
-src\Integrity.cs      进程与任务栏的完整性级别比较
-src\SettingsForm.cs   设置窗口
-src\PickerForm.cs     快速选择面板
-src\AppSettings.cs    配置、JSON 读写、开机自启
-app.manifest          DPI / 主题 / 权限清单
-assets\app.ico        图标
-tools\make_icon.py    图标生成脚本（可选）
+src\Integrity.cs       进程与任务栏的完整性级别比较
+src\SettingsForm.cs    设置窗口
+src\PickerForm.cs      快速选择面板
+src\ToastForm.cs       自绘通知卡片（原地更新）
+src\AppSettings.cs     配置、JSON 读写、开机自启
+app.manifest           DPI / 主题 / 权限清单
+assets\app.ico         图标
+tools\make_icon.py     图标生成脚本（可选）
 ```
+
+## 工作原理（简要）
+
+- **设备枚举 / 切换**：Windows Core Audio 的 `IMMDeviceEnumerator` + `IPolicyConfig.SetDefaultEndpoint`，分别设置 Console、Multimedia、Communications 三个角色；通信角色失败会被忽略，只要前两个成功就算成功。
+- **热键**：`WH_KEYBOARD_LL` 低级键盘钩子；录制器会显示 Windows 实际收到的 VK/扫描码。
+- **蓝牙重连**：Win32 `BluetoothFindFirstDevice` / `BluetoothSetServiceState` 找到已配对设备并请求 A2DP/HFP，再用 WinRT `BluetoothDevice.FromBluetoothAddressAsync` + `GetRfcommServicesAsync` 触发连接；随后轮询音频端点是否变为 Active。
+- **通知**：单个可复用的 WinForms 置顶卡片，新的通知只更新文字并重置计时器，因此不会出现系统 balloon 的排队问题。
+
+## 已知限制
+
+- exe 未签名；没有安装器、自动更新、崩溃上报。
+- 没有配置档、逐应用音频路由、音量/静音控制；这些可以配合 SoundSwitch / AudioSwitch / EarTrumpet 使用。
+- 蓝牙重连只对**已配对、已开机、在范围内**的设备有效；关机或超出范围的耳机无法连接。
+- 循环切到离线蓝牙时最多会等约 30 秒；不想等待可以只用托盘/面板显式点击。
+- 界面只有中文。
+- 没有自动化测试 / CI；`TrayApp.cs` 较大，仍在迭代。
 
 ## 常见问题
 
-**为什么设备列表里有很多「未连接」的设备？**
-Windows 会为显卡的每个 HDMI / DP 接口、每副配对过的蓝牙耳机、每个虚拟声卡都保留音频端点，哪怕当前并没有插上。这些是系统里真实存在但当前不可用的端点。设置窗口默认只显示**可用**设备；需要提前收藏某副没连上的耳机时，勾选「显示未连接 / 已停用的设备」，收藏后它在未连接期间会显示「未连接」，循环切换时会自动跳过。
+**托盘图标不见了？**
+- 先点右下角 `^` 看是否在溢出区。
+- 如果 exe 带 Low 完整性标签（常见于受管工作区），任务栏会拒绝托盘图标；把 exe 复制到桌面/`%LOCALAPPDATA%` 再运行。
+- 如果图标被 Windows 隐藏，可在「设置 → 个性化 → 任务栏 → 其他系统托盘图标」里打开。
+- 程序日志在配置目录的 `app.log`。
 
-**打开时提示“Internet 安全设置阻止打开一个或多个文件”？**
-这是 Windows 的“附件管理器”对来自 Internet / 压缩包的文件的提示，不是音频切换器的错误。点「确定」即可继续，或右键该文件 → 属性 → 勾选「解除锁定」→ 确定。已安装副本在 `%LOCALAPPDATA%\Programs\AudioSwitcher`，部署脚本会调用 `Unblock-File`，正常不会再弹。
+**按循环热键提示「仅有一个可用设备」，但没有连蓝牙？**
+循环会把**未连接的蓝牙收藏**也算进去；只要 AirPods 还在收藏里，即使已经离线，它也应出现在循环里并触发连接。若只提示一个设备，说明当前收藏里只有一台可用设备，且没有可尝试的离线蓝牙收藏（或蓝牙收藏已从收藏中移除）。把耳机加入收藏后再试。
 
-**为什么不能直接运行 `dist` 里的 exe？**
-如果 exe 放在 `E:\myscripts` 这类受管工作区里，DSH 会继承 `Mandatory Label\Low` 标签；Windows 会把带 Low 标签的 exe 作为 Low 进程运行，任务栏（Medium）会拒绝它的托盘图标，热键也可能受限——即使从 Explorer / Win+R 启动也一样。程序检测到这种情况会提示并退出。
+**按 Fn+Tab 没反应？**
+Fn 通常由键盘固件处理，不会作为普通按键发给 Windows；AutoHotkey、PowerToys 等一般也收不到。录制时如果只显示 `Tab`，说明键盘没有上报 Fn。可以在键盘驱动/宏软件里把 Fn+Tab 映射成 `Ctrl+Alt+PageDown`，或直接用默认组合键。
 
-正确做法：使用已安装的 `%LOCALAPPDATA%\Programs\AudioSwitcher\AudioSwitcher.exe` / 桌面快捷方式；重新构建后用 `deploy.ps1` 复制出去，不要直接跑 `dist`。复制到桌面/其他普通文件夹也是可行的（新文件继承 Medium 标签），但要复制而不是剪切。
+**提示「Windows 已保护你的电脑」/「Internet 安全设置阻止…」？**
+前者是 SmartScreen（exe 未签名），选「更多信息 → 仍要运行」。后者是附件管理器，点确定，或右键 exe → 属性 → 解除锁定。
 
-**保存设置时报错？**
-程序会先写 `%APPDATA%\AudioSwitcher\`；如果该目录不可写，会自动改用 exe 同目录的 `AudioSwitcherData\`。如果两个位置都失败，弹窗会显示具体错误和日志路径。已安装副本用的是 `%LOCALAPPDATA%\Programs\AudioSwitcher\AudioSwitcherData\settings.json`。
+**保存设置失败？**
+程序先尝试 `%APPDATA%\AudioSwitcher\`；不可写时回退到 exe 同目录的 `AudioSwitcherData\`。设置窗口会显示实际配置目录；如果两处都失败，把弹窗里的错误和 `app.log` 发出来。
+
+**蓝牙连接失败？**
+- 确认设备已配对、已开机、在范围内，电脑蓝牙已打开。
+- 先用系统「设置 → 蓝牙和其他设备」手动连接一次，确认设备本身正常。
+- 看 `app.log` 里的「蓝牙连接请求」和「WinRT 蓝牙」行，会记录匹配到的设备名、地址和 WinRT 结果。
 
 **热键没反应？**
-- 组合键可能被其他程序占用（例如输入法、游戏、远程桌面工具）。换一个组合键试试。
-- 如果程序以管理员权限运行，而其他窗口权限更高，Windows 的 UIPI 会限制钩子；本工具不需要管理员权限，建议普通权限运行。
-- 检查托盘图标是否还在运行（任务管理器里应有 `AudioSwitcher.exe`）。
+- 组合键可能被其他程序占用；换一个组合键。
+- 不要用管理员权限运行本工具（它不需要）；UIPI 会限制低权限进程的钩子。
+- 确认托盘进程还在（任务管理器里的 `AudioSwitcher.exe`）。
 
-**切换失败？**
-- 目标设备必须处于「已启用 / 已连接」状态；未连接设备会在菜单里显示「未连接」并禁用。
-- 某些虚拟声卡 / 蓝牙耳机驱动会拒绝切换「通信」角色，程序会忽略该角色的错误，只要控制台/多媒体角色成功就算成功。
+**为什么通知不是 Windows 原生气泡？**
+原生 `ShowBalloonTip` 在 Windows 10/11 上会忽略 timeout，由系统控制显示时长，而且同一时间只排队一个；连续切换时看不到最新状态。因此改为自绘卡片，并在同一张卡片上原地更新。
 
-**没有气泡？**
-- 设置里确认勾选了「切换设备时显示气泡通知」。
-- 气泡是程序自绘的置顶卡片，不经过系统通知中心，所以不受「专注助手 / 通知」开关影响；连续切换会原地更新，不会排队。
-- 卡片约 2.4 秒后淡出，点击卡片可以立即关闭。
+## 同类项目
 
-**开机自启没生效？**
-- 设置里勾选后保存，会写入 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`；部分安全软件会拦截，请放行。
-- 任务管理器的「启动」页里也可以看到并启用它。
+不是排名，只是几个方向相近的项目：
+
+| 项目 | 特点 | 和本项目的差异 |
+| --- | --- | --- |
+| [SoundSwitch](https://github.com/Belphemur/SoundSwitch) | C#，GPL-3.0，约 3.6k stars，活跃；托盘、热键、配置档、逐应用规则、CLI、安装包/自动更新 | 更成熟、功能更全；体量大，主要面向当前可用设备，没有强调离线蓝牙自动重连 |
+| [AudioSwitch](https://github.com/sirWest/AudioSwitch) | C#/.NET WPF，Apache-2.0，约 1.1k stars；托盘、热键、音量/静音、播放/录音切换 | 音频控制更全面；没有离线蓝牙重连 |
+| [Audio Device Switcher](https://github.com/josetr/AudioDeviceSwitcher) | C#，Apache-2.0，约 55 stars；热键循环、离线命令模式 | 和循环切换最接近；没有托盘收藏体系/蓝牙重连 |
+| [ToothTray](https://github.com/m2jean/ToothTray) | C++，约 280 stars；托盘快速连接/断开蓝牙音频 | 只解决蓝牙连接，不负责默认输出切换/收藏 |
+| [EarTrumpet](https://github.com/File-New-Project/EarTrumpet) | C#/WPF，约 11.6k stars；逐应用音量混合器 | 不是默认输出切换工具，属于互补 |
+
+本项目的差异点是把「收藏 + 循环/面板 + 离线蓝牙重连 + 连续切换不排队通知」放在一个约 136 KB 的单 exe 里，适合自用和轻量修改。
 
 ## 许可
 
-仅限个人使用；按现状提供，切换音频设备属于系统级操作，请自行评估风险。
+本项目目前**没有附带 LICENSE 文件**，保留所有权利，仅限个人使用；按现状提供，切换音频设备属于系统级操作，请自行评估风险。
+
+如果希望以 MIT / Apache-2.0 等方式开源，请先添加相应的 `LICENSE` 文件，并确认第三方代码/资源的许可兼容性（例如 SoundSwitch 是 GPL-3.0，不能直接拷贝到非 GPL 项目）。
