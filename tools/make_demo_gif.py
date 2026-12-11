@@ -49,7 +49,7 @@ frames = []
 # 1. Offline favorite in the picker, with a click marker.
 frame = canvas()
 draw = ImageDraw.Draw(frame)
-caption(draw, "1. AirPods Max 未连接，点击收藏项")
+caption(draw, "1. 蓝牙耳机未连接，点击收藏项")
 paste_fit(frame, DOCS / "picker_bluetooth.png", (20, 110, 390, 270))
 draw.ellipse((32, 124, 372, 176), outline=RED, width=3)
 # small pointer

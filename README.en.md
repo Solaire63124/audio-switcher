@@ -6,7 +6,7 @@ A small tray utility for Windows 10/11: favorite your playback devices and switc
 
 - Single exe, no installer, no third-party DLLs
 - Chinese UI (this README is English)
-- Disconnected Bluetooth favorites are reconnected automatically (e.g. AirPods Max)
+- Disconnected Bluetooth favorites are reconnected automatically (e.g. a Bluetooth headset)
 - The notification card updates in place, so rapid switches never queue
 
 [Download](https://github.com/Solaire63124/audio-switcher/releases/latest) ·
@@ -17,7 +17,7 @@ A small tray utility for Windows 10/11: favorite your playback devices and switc
 
 ![Bluetooth reconnect demo](docs/demo.gif)
 
-> Personal project, tested on Windows 11; Windows 10 1903+ should work. Device names in screenshots are examples.
+> Tested on Windows 11; Windows 10 1903+ should work. Personal device names in screenshots are redacted.
 
 ## Features
 
@@ -44,7 +44,7 @@ A disconnected Bluetooth favorite is shown as “未连接 · 点击连接” (d
 
 ![Bluetooth favorite](docs/picker_bluetooth.png)
 
-Cycling onto an offline AirPods Max first shows “正在连接蓝牙设备” (connecting Bluetooth device):
+Cycling onto an offline Bluetooth headset first shows “正在连接蓝牙设备” (connecting Bluetooth device):
 
 ![Cycle Bluetooth](docs/cycle_bluetooth.png)
 
@@ -57,7 +57,7 @@ Cycling onto an offline AirPods Max first shows “正在连接蓝牙设备” (
 
 No administrator rights, services or drivers are required.
 
-> **Do not run `dist\AudioSwitcher.exe` directly** if the project lives in a managed workspace such as `E:\myscripts`: the file carries `Mandatory Label\Low`, so Windows starts it as a Low-integrity process, the taskbar refuses its tray icon, and hotkeys may be restricted. Use the release download, or copy the exe to a normal folder with `deploy.ps1`.
+> **Do not run `dist\AudioSwitcher.exe` directly** if the project lives in a managed / low-integrity workspace: the file carries `Mandatory Label\Low`, so Windows starts it as a Low-integrity process, the taskbar refuses its tray icon, and hotkeys may be restricted. Use the release download, or copy the exe to a normal folder with `deploy.ps1`.
 
 ### SmartScreen / “Internet security settings blocked…”
 

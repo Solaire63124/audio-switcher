@@ -5,6 +5,7 @@ _data/
 *.lnk
 *.log
 *.pfx
+HANDOFF.local.md
 tools/*.exe
 
 # Visual Studio / build intermediates
