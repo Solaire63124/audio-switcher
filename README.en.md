@@ -205,8 +205,8 @@ New-SelfSignedCertificate -Type CodeSigningCert `
 [`.github/workflows/build.yml`](.github/workflows/build.yml):
 
 - Push to `main` / PR: build and upload the `AudioSwitcher.exe` artifact;
-- Push a `v*` tag: build, package, and create a **draft release** for review;
-- Set repository secrets `CODESIGN_PFX_BASE64` and `CODESIGN_PFX_PASSWORD` to sign in CI; otherwise the release is unsigned.
+- Push a `v*` tag: build; package and create a **draft release** only when the signing secrets are configured, otherwise upload the artifact only;
+- Set repository secrets `CODESIGN_PFX_BASE64` and `CODESIGN_PFX_PASSWORD` to sign in CI; without them the build stays unsigned and no release assets are generated.
 
 ## Project layout
 

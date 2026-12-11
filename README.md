@@ -207,8 +207,8 @@ New-SelfSignedCertificate -Type CodeSigningCert `
 [`.github/workflows/build.yml`](.github/workflows/build.yml)：
 
 - push `main` / PR：构建并上传 `AudioSwitcher.exe` artifact；
-- push `v*` tag：构建、打包，并创建 **draft release**（检查后再发布）；
-- 配置仓库 secrets `CODESIGN_PFX_BASE64` 和 `CODESIGN_PFX_PASSWORD` 后，CI 会自动签名；不配置则保持未签名。
+- push `v*` tag：构建；只有配置签名 secrets 时才打包并创建 **draft release**，否则只上传 artifact；
+- 配置仓库 secrets `CODESIGN_PFX_BASE64` 和 `CODESIGN_PFX_PASSWORD` 后，CI 会自动签名；不配置则保持未签名，且不会生成 release 资产。
 
 ## 项目结构
 

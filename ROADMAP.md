@@ -17,6 +17,6 @@
 - [x] MIT LICENSE
 - [x] 英文 README (`README.en.md`)
 - [x] 演示 GIF (`docs/demo.gif`)
-- [x] GitHub Actions：push/PR 构建、tag 构建 draft release
+- [x] GitHub Actions：push/PR 构建、配置签名 secrets 后 tag 创建 draft release
 - [x] 自签名 `sign.ps1` + 公开证书 `codesign.cer`
 - [x] 与 ToothTray / SoundSwitch / AudioSwitch 的对比
