@@ -141,7 +141,7 @@ Delete `settings.json` to reset.
 
 Prerequisites:
 
-- Visual Studio 2019/2022 Build Tools (Roslyn `csc.exe`)
+- Visual Studio 2019/2022/2026 Build Tools (Roslyn `csc.exe`)
 - .NET Framework 4.0 reference assemblies
 - **Windows 10/11 SDK** (`Windows.winmd`; needed for the WinRT Bluetooth APIs)
 - .NET Framework 4.8 runtime

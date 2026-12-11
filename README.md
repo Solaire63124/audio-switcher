@@ -143,7 +143,7 @@ exe 没有代码签名，首次运行可能提示「Windows 已保护你的电�
 
 需要：
 
-- Visual Studio 2019/2022 生成工具（提供 Roslyn `csc.exe`）
+- Visual Studio 2019/2022/2026 生成工具（提供 Roslyn `csc.exe`）
 - .NET Framework 4.0 参考程序集
 - **Windows 10/11 SDK**（提供 `Windows.winmd`；蓝牙重连用到 WinRT）
 - .NET Framework 4.8 运行时
