@@ -1,0 +1,12 @@
+# Build output and local runtime data
+dist/
+_data/
+*.zip
+*.lnk
+*.log
+tools/*.exe
+
+# Visual Studio / build intermediates
+.vs/
+bin/
+obj/
