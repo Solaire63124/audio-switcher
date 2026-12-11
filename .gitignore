@@ -4,6 +4,7 @@ _data/
 *.zip
 *.lnk
 *.log
+*.pfx
 tools/*.exe
 
 # Visual Studio / build intermediates

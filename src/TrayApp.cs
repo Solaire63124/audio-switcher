@@ -685,6 +685,7 @@ namespace AudioSwitcher
             if (existing != null)
             {
                 _settings.Favorites.Remove(existing);
+                SettingsStore.Log("收藏变更: 移除 " + device.UniqueName);
             }
             else
             {
@@ -694,6 +695,7 @@ namespace AudioSwitcher
                     Name = device.Name,
                     Description = device.Description
                 });
+                SettingsStore.Log("收藏变更: 添加 " + device.UniqueName);
             }
             SettingsStore.Save(_settings);
             RebuildMenuSafe();

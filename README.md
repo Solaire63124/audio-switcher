@@ -1,5 +1,7 @@
 # AudioSwitcher · Windows 音频输出切换器
 
+[English](README.en.md) | 中文
+
 一个常驻托盘的 Windows 10/11 小工具：收藏常用的播放设备，用全局热键、托盘菜单或快速选择面板切换默认音频输出。切换时会同时设置 **Console / Multimedia / Communications** 三个默认角色。
 
 - 单 exe，无安装器、无第三方 DLL
@@ -12,6 +14,8 @@
 [问题反馈](https://github.com/Solaire63124/audio-switcher/issues)
 
 ![切换通知](docs/toast.png)
+
+![蓝牙重连演示](docs/demo.gif)
 
 > 个人项目，Windows 11 实测；Windows 10 1903+ 理论可用。截图中的设备名仅作示例。
 
@@ -160,7 +164,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 构建脚本会自动查找 VS BuildTools 的 WinRT facade 和 `Windows Kits\10\UnionMetadata\...\Windows.winmd`。输出：
 
 ```
-dist\AudioSwitcher.exe   （约 136 KB / 139,264 字节，不携带第三方 DLL）
+dist\AudioSwitcher.exe   （约 136 KB 未签名；Release 签名后 146,512 字节 / 约 143 KB，不携带第三方 DLL）
 ```
 
 ### 部署到普通目录（可选）
@@ -172,6 +176,39 @@ dist\AudioSwitcher.exe   （约 136 KB / 139,264 字节，不携带第三方 DLL
 ```
 
 它会把 exe 复制到 `%LOCALAPPDATA%\Programs\AudioSwitcher`、保留已有的 `AudioSwitcherData\settings.json`、创建/刷新桌面快捷方式并启动。也可以手动把 exe（连同可选的 `AudioSwitcherData`）复制到桌面或其他普通文件夹。
+
+### 代码签名
+
+Release 中的 exe 使用**自签名证书**签名。公钥在 [codesign.cer](codesign.cer)，私钥不在仓库里。
+
+- 自签名证书默认不会被 Windows 信任，SmartScreen 仍可能提示；如果愿意信任这个证书，可以把它导入「受信任的根证书颁发机构」和「受信任的发布者」：
+
+```powershell
+Import-Certificate -FilePath .\codesign.cer -CertStoreLocation Cert:\CurrentUser\Root
+Import-Certificate -FilePath .\codesign.cer -CertStoreLocation Cert:\CurrentUser\TrustedPublisher
+```
+
+- 本地重新构建后签名：
+
+```powershell
+.\sign.ps1
+```
+
+脚本会查找当前用户证书存储中 subject 含 `Solaire63124` 的代码签名证书；也支持 `-Thumbprint` 或 `-PfxPath/-PfxPassword`。没有证书时可创建自签名证书：
+
+```powershell
+New-SelfSignedCertificate -Type CodeSigningCert `
+  -Subject "CN=Solaire63124 AudioSwitcher, O=Solaire63124" `
+  -CertStoreLocation Cert:\CurrentUser\My
+```
+
+### GitHub Actions
+
+[`.github/workflows/build.yml`](.github/workflows/build.yml)：
+
+- push `main` / PR：构建并上传 `AudioSwitcher.exe` artifact；
+- push `v*` tag：构建、打包，并创建 **draft release**（检查后再发布）；
+- 配置仓库 secrets `CODESIGN_PFX_BASE64` 和 `CODESIGN_PFX_PASSWORD` 后，CI 会自动签名；不配置则保持未签名。
 
 ## 项目结构
 
@@ -190,6 +227,14 @@ src\AppSettings.cs     配置、JSON 读写、开机自启
 app.manifest           DPI / 主题 / 权限清单
 assets\app.ico         图标
 tools\make_icon.py     图标生成脚本（可选）
+tools\make_demo_gif.py 演示 GIF 生成脚本
+README.md              中文说明
+README.en.md           English README
+ROADMAP.md             后续计划
+LICENSE                MIT
+sign.ps1               代码签名脚本
+codesign.cer           自签名证书公钥
+.github\workflows\build.yml  CI
 ```
 
 ## 工作原理（简要）
@@ -201,7 +246,8 @@ tools\make_icon.py     图标生成脚本（可选）
 
 ## 已知限制
 
-- exe 未签名；没有安装器、自动更新、崩溃上报。
+- exe 使用自签名证书，不是受信任 CA；SmartScreen 仍可能提示，需要手动信任 `codesign.cer`。
+- 没有安装器、自动更新、崩溃上报。
 - 没有配置档、逐应用音频路由、音量/静音控制；这些可以配合 SoundSwitch / AudioSwitch / EarTrumpet 使用。
 - 蓝牙重连只对**已配对、已开机、在范围内**的设备有效；关机或超出范围的耳机无法连接。
 - 循环切到离线蓝牙时最多会等约 30 秒；不想等待可以只用托盘/面板显式点击。
@@ -223,7 +269,7 @@ tools\make_icon.py     图标生成脚本（可选）
 Fn 通常由键盘固件处理，不会作为普通按键发给 Windows；AutoHotkey、PowerToys 等一般也收不到。录制时如果只显示 `Tab`，说明键盘没有上报 Fn。可以在键盘驱动/宏软件里把 Fn+Tab 映射成 `Ctrl+Alt+PageDown`，或直接用默认组合键。
 
 **提示「Windows 已保护你的电脑」/「Internet 安全设置阻止…」？**
-前者是 SmartScreen（exe 未签名），选「更多信息 → 仍要运行」。后者是附件管理器，点确定，或右键 exe → 属性 → 解除锁定。
+前者是 SmartScreen（exe 是自签名证书，尚未被信任），选「更多信息 → 仍要运行」；如果信任本项目，可按「代码签名」一节的命令导入 `codesign.cer`。后者是附件管理器，点确定，或右键 exe → 属性 → 解除锁定。
 
 **保存设置失败？**
 程序先尝试 `%APPDATA%\AudioSwitcher\`；不可写时回退到 exe 同目录的 `AudioSwitcherData\`。设置窗口会显示实际配置目录；如果两处都失败，把弹窗里的错误和 `app.log` 发出来。
@@ -241,6 +287,10 @@ Fn 通常由键盘固件处理，不会作为普通按键发给 Windows；AutoHo
 **为什么通知不是 Windows 原生气泡？**
 原生 `ShowBalloonTip` 在 Windows 10/11 上会忽略 timeout，由系统控制显示时长，而且同一时间只排队一个；连续切换时看不到最新状态。因此改为自绘卡片，并在同一张卡片上原地更新。
 
+## Roadmap
+
+见 [ROADMAP.md](ROADMAP.md)。音量/静音、输入/输出切换、配置档和 CLI 还没有实现；当前版本先把单 exe、蓝牙重连、通知和发布链路做稳。
+
 ## 同类项目
 
 不是排名，只是几个方向相近的项目：
@@ -253,10 +303,10 @@ Fn 通常由键盘固件处理，不会作为普通按键发给 Windows；AutoHo
 | [ToothTray](https://github.com/m2jean/ToothTray) | C++，约 280 stars；托盘快速连接/断开蓝牙音频 | 只解决蓝牙连接，不负责默认输出切换/收藏 |
 | [EarTrumpet](https://github.com/File-New-Project/EarTrumpet) | C#/WPF，约 11.6k stars；逐应用音量混合器 | 不是默认输出切换工具，属于互补 |
 
-本项目的差异点是把「收藏 + 循环/面板 + 离线蓝牙重连 + 连续切换不排队通知」放在一个约 136 KB 的单 exe 里，适合自用和轻量修改。
+本项目的差异点是把「收藏 + 循环/面板 + 离线蓝牙重连 + 连续切换不排队通知」放在一个约 143 KB 的自签名单 exe 里，适合自用和轻量修改。ToothTray 只负责“连上蓝牙”，本项目把“连蓝牙 → 切默认输出 → 收藏”串成一个动作。
 
 ## 许可
 
-本项目目前**没有附带 LICENSE 文件**，保留所有权利，仅限个人使用；按现状提供，切换音频设备属于系统级操作，请自行评估风险。
+本项目使用 **MIT License**，见 [LICENSE](LICENSE)。可以自由使用、修改、分发，保留版权和许可声明即可。
 
-如果希望以 MIT / Apache-2.0 等方式开源，请先添加相应的 `LICENSE` 文件，并确认第三方代码/资源的许可兼容性（例如 SoundSwitch 是 GPL-3.0，不能直接拷贝到非 GPL 项目）。
+没有拷贝 SoundSwitch（GPL-3.0）等项目的代码；同类项目仅作功能对比。
